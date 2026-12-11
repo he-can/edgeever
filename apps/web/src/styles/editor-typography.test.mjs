@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
-import { MEMO_CONTENT_STYLE } from "@edgeever/shared";
+import { MEMO_CONTENT_STYLE, NOTE_PROSE_HEADING_SCALE } from "@edgeever/shared";
 
 const PRESET_THEME_FILES = [
   "minimal-emerald.css",
@@ -9,6 +9,12 @@ const PRESET_THEME_FILES = [
   "modern-mint.css",
 ];
 
+const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+
+// Body-relative heading sizes. custom-overrides.css keeps them in the editor,
+// note-print.css as em on the print body, note-html-export.css as rem on a 16px document.
+const EXPECTED_HEADING_SCALE = [2.25, 1.75, 1.4, 1.2, 1.1, 1];
+
 const readStyle = (relativePath) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
 const declarationsForSelector = (source, selectorSuffix) =>
@@ -16,6 +22,41 @@ const declarationsForSelector = (source, selectorSuffix) =>
     .filter(([, selectors]) => selectors.split(",").some((selector) => selector.trim().endsWith(selectorSuffix)))
     .map(([, , declarations]) => declarations)
     .join("\n");
+
+// Ends-with matching would also pull in the numbered heading exceptions, so heading
+// lookups compare whole selectors. Comments are stripped first, since a leading
+// comment block would otherwise become part of the first selector.
+const declarationsForExactSelector = (source, selector) =>
+  [...source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selectors]) => selectors.split(",").some((entry) => entry.trim() === selector))
+    .map(([, , declarations]) => declarations)
+    .join("\n");
+
+const headingSizes = (source, selectorForLevel) =>
+  HEADING_LEVELS.map((level) => {
+    const match = declarationsForExactSelector(source, selectorForLevel(level)).match(
+      /font-size\s*:\s*([\d.]+)(em|rem)/,
+    );
+    return { unit: match?.[2], value: Number(match?.[1]) };
+  });
+
+const headingLineHeights = (globals) =>
+  HEADING_LEVELS.map((level) =>
+    Number(declarationsForExactSelector(globals, `.ProseMirror h${level}`).match(/line-height\s*:\s*([\d.]+)/)?.[1]),
+  );
+
+const activeHeadingFactor = (source, selector) =>
+  Number(declarationsForExactSelector(source, selector).match(/--active-heading-line-factor\s*:\s*([\d.]+)/)?.[1]);
+
+const ACTIVE_HEADING_PREFIX =
+  '.edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"]';
+
+// H2 and H5 are excluded from numbered mode, where those levels take their own size.
+const activeHeadingSelector = (level) =>
+  `${ACTIVE_HEADING_PREFIX.replace(
+    '[data-editor-theme="default"]',
+    level === 2 || level === 5 ? '[data-editor-theme="default"]:not([data-note-heading-style="numbered"])' : '[data-editor-theme="default"]',
+  )} h${level}[data-active-heading="true"]::before`;
 
 describe("editor typography contract", () => {
   test("keeps the shared body rhythm compact", () => {
@@ -244,6 +285,55 @@ describe("editor typography contract", () => {
     expect(publicShare).not.toContain("edgeever-note-rich-editor");
     expect(phonePreview).not.toContain("edgeever-note-rich-editor");
     expect(printAppearance).not.toContain("edgeever-note-rich-editor");
+  });
+
+  test("keeps every editor heading level above body size and stepping down", () => {
+    const overrides = readStyle("./custom-overrides.css");
+    const sizes = headingSizes(overrides, (level) => `.ProseMirror h${level}`).map((size) => size.value);
+
+    expect(sizes).toEqual(EXPECTED_HEADING_SCALE);
+    for (let index = 1; index < sizes.length; index += 1) {
+      expect(sizes[index]).toBeLessThan(sizes[index - 1]);
+    }
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(1);
+  });
+
+  test("keeps print, HTML export, and the shared scale on the editor heading values", () => {
+    const print = headingSizes(readStyle("./note-print.css"), (level) => `.edgeever-print-content h${level}`);
+    const htmlExport = headingSizes(readStyle("./note-html-export.css"), (level) => `.edgeever-html-content h${level}`);
+
+    expect(print.map((size) => size.unit)).toEqual(Array(6).fill("em"));
+    expect(print.map((size) => size.value)).toEqual(EXPECTED_HEADING_SCALE);
+    expect(htmlExport.map((size) => size.unit)).toEqual(Array(6).fill("rem"));
+    expect(htmlExport.map((size) => size.value)).toEqual(EXPECTED_HEADING_SCALE);
+    expect(Object.values(NOTE_PROSE_HEADING_SCALE)).toEqual(EXPECTED_HEADING_SCALE);
+
+    const htmlPrint = readStyle("./note-html-export.css");
+    expect(declarationsForExactSelector(htmlPrint, ".edgeever-html-title")).toContain("font-size: 2.75rem;");
+    expect(declarationsForExactSelector(readStyle("./note-print.css"), ".edgeever-print-title")).toContain("font-size: 2.75em;");
+  });
+
+  test("sizes the active heading gutter label as the heading em times its line height", () => {
+    const globals = readStyle("./globals.css");
+    const overrides = readStyle("./custom-overrides.css");
+    const lineHeights = headingLineHeights(globals);
+    const numberedH3 = declarationsForExactSelector(
+      readStyle("./note-prose-styles.css"),
+      '.edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h3',
+    );
+
+    HEADING_LEVELS.forEach((level, index) => {
+      const expected = EXPECTED_HEADING_SCALE[index] * lineHeights[index];
+      expect(activeHeadingFactor(overrides, activeHeadingSelector(level))).toBeCloseTo(expected, 3);
+    });
+
+    // Numbered mode gives H3 its own 1.15em size and keeps H5/H6 at body size.
+    const numberedEm = Number(numberedH3.match(/font-size\s*:\s*calc\(.*?\)\s*\*\s*([\d.]+)/)?.[1]);
+    const numberedLineHeight = Number(numberedH3.match(/line-height\s*:\s*([\d.]+)/)?.[1]);
+    expect(numberedEm).toBe(1.15);
+    expect(activeHeadingFactor(overrides,
+      '.edgeever-editor[data-editor-theme="default"][data-note-heading-style="numbered"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h3[data-active-heading="true"]::before',
+    )).toBeCloseTo(numberedEm * numberedLineHeight, 3);
   });
 
 });

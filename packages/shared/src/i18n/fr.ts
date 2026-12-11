@@ -1438,6 +1438,9 @@ export const fr = {
       default: "Par défaut",
       marker: "Soulignement au marqueur"
     },
+    editorCodeBlockCollapseTitle: "Replier les blocs de code par défaut",
+    editorCodeBlockCollapseDescription: "Les blocs de code de plus de 4 lignes s'ouvrent repliés à l'ouverture d'une note",
+    editorCodeBlockCollapseAria: "Replier les blocs de code par défaut",
     editorBodyCssTitle: "CSS personnalisé",
     editorBodyCssDescription: "Feuille de style unique. Les règles du mode clair définissent l'espacement et la couleur, et les règles :root.dark suivantes redéfinissent uniquement la couleur. La taille et la hauteur de ligne se règlent avec les contrôles ci-dessus.",
     editorBodyCssPreviewLabel: "Aperçu",

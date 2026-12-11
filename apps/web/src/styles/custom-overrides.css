@@ -1,0 +1,97 @@
+/* Local heading sizes. Kept out of globals.css so upstream edits there never conflict.
+ * Every level stays above the body size and steps down monotonically;
+ * globals.css keeps h5 at 1em and h6 at 0.9375em, so h6 rendered smaller than body text. */
+
+.ProseMirror h1 {
+  font-size: 2.25em;
+}
+
+.ProseMirror h2 {
+  font-size: 1.75em;
+}
+
+.ProseMirror h3 {
+  font-size: 1.4em;
+}
+
+.ProseMirror h4 {
+  font-size: 1.2em;
+}
+
+.ProseMirror h5 {
+  font-size: 1.1em;
+}
+
+.ProseMirror h6 {
+  font-size: 1em;
+}
+
+/* The numbered heading style gives H4 a full-size highlight pill and only grades H1-H3,
+ * so H5/H6 stay at body size there instead of overtaking H4. */
+.edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h5,
+.edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h6 {
+  font-size: 1em;
+}
+
+/* globals.css sets every companion heading to 0.8125rem, below the 0.875rem paragraph. */
+.companion-markdown.markdown-content h1,
+.companion-markdown.markdown-content h2,
+.companion-markdown.markdown-content h3,
+.companion-markdown.markdown-content h4,
+.companion-markdown.markdown-content h5,
+.companion-markdown.markdown-content h6 {
+  font-size: 0.9rem;
+}
+
+/* The gutter level label is sized as body size x (heading em x line-height). */
+.edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h1[data-active-heading="true"]::before {
+  --active-heading-line-factor: 2.88;
+}
+
+.edgeever-editor[data-editor-theme="default"]:not([data-note-heading-style="numbered"]) .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h2[data-active-heading="true"]::before {
+  --active-heading-line-factor: 2.31;
+}
+
+.edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h3[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.932;
+}
+
+/* The numbered heading style sets its own H3 size (1.15em x 1.4), so it keeps the original factor. */
+.edgeever-editor[data-editor-theme="default"][data-note-heading-style="numbered"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h3[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.61;
+}
+
+.edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h4[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.68;
+}
+
+.edgeever-editor[data-editor-theme="default"]:not([data-note-heading-style="numbered"]) .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h5[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.562;
+}
+
+.edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h6[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.45;
+}
+
+/* Collapsed code block. The source stays in the DOM; the component drops .is-collapsed
+ * while the caret sits inside, so clipped text can never receive typing. */
+.ProseMirror .edgeever-code-block.is-collapsed .edgeever-code-source {
+  position: relative;
+  max-height: 5rem;
+  overflow-y: hidden;
+}
+
+.ProseMirror .edgeever-code-block.is-collapsed .edgeever-code-source::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--edgeever-theme-code-block-background, rgb(var(--slate-50-rgb) / 0.75))
+  );
+  content: "";
+  pointer-events: none;
+}

@@ -22,7 +22,7 @@ const previewBaseCss = `
 }
 .ProseMirror h1 {
   margin: 0 0 0.85rem;
-  font-size: 1.5em;
+  font-size: 2.25em;
   font-weight: 650;
   line-height: 1.28;
   letter-spacing: -0.02em;

@@ -1438,6 +1438,9 @@ export const de = {
       "default": "Standard",
       "marker": "Textmarker-Unterstreichung"
     },
+    "editorCodeBlockCollapseTitle": "Codeblöcke standardmäßig einklappen",
+    "editorCodeBlockCollapseDescription": "Codeblöcke mit mehr als 4 Zeilen starten beim Öffnen einer Notiz eingeklappt",
+    "editorCodeBlockCollapseAria": "Codeblöcke standardmäßig einklappen",
     "editorBodyCssTitle": "Benutzerdefiniertes CSS",
     "editorBodyCssDescription": "Ein einziges Stylesheet. Helle Regeln legen Abstände und Farben fest, und die nachfolgenden :root.dark-Regeln überschreiben lediglich Farben. Größe und Zeilenhöhe bleiben bei den obigen Steuerelementen.",
     "editorBodyCssPreviewLabel": "Vorschau",

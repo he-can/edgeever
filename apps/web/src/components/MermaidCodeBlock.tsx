@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
+import { NodeViewContent, NodeViewWrapper, useEditorState, type NodeViewProps } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
-import { Check, CircleAlert, Code2, Copy, Maximize2, MoreHorizontal } from "lucide-react";
+import { Check, ChevronsDownUp, ChevronsUpDown, CircleAlert, Code2, Copy, Maximize2, MoreHorizontal } from "lucide-react";
 import { MERMAID_THEME_PALETTES, useMermaidTheme } from "./ThemeProvider";
 import { MermaidViewer } from "./MermaidViewer";
 import {
@@ -13,16 +13,23 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAppleShortcutPlatform } from "@/lib/app-helpers";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { useCodeBlockCollapsePreference } from "@/lib/code-block-collapse-preference";
 import { getCodeBlockLanguageValue, syncNoteCodeBlockLanguages } from "@/lib/code-block";
 import { MermaidRenderSkippedError, renderThemedMermaidSvg } from "@/lib/mermaid-renderer";
 import { mermaidDisplayScale } from "@/lib/mermaid-svg";
 
-export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
+export const MermaidCodeBlock = ({ editor, getPos, node }: NodeViewProps) => {
   const { t } = useTranslation();
   const { mermaidTheme } = useMermaidTheme();
   const language = getCodeBlockLanguageValue(node.attrs.language);
   const source = node.textContent.trim();
   const isMermaid = language === "mermaid";
+  // setEditable() does not re-render React node views, so reading editor.isEditable during
+  // render leaves these controls stuck on the value captured when the view was created.
+  const isEditable = useEditorState({
+    editor,
+    selector: ({ editor: activeEditor }) => activeEditor?.isEditable ?? false,
+  });
   const [svg, setSvg] = useState("");
   const [sourceVisible, setSourceVisible] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -32,11 +39,45 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
   );
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const [copyTooltipOpen, setCopyTooltipOpen] = useState(false);
+  const [caretInside, setCaretInside] = useState(false);
+  const collapseByDefault = useCodeBlockCollapsePreference();
+  // Readers can't change the setting, and a shared note should open with its code readable.
+  const defaultCollapsed = isEditable && collapseByDefault;
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  // shortcut: counts source lines, so a single very long wrapped line is not collapsible, upgrade to a scrollHeight probe if that matters.
+  const collapsible = !isMermaid && node.textContent.split("\n").length > 4;
+  // The rendered state, not the stored intent: a caret inside a collapsed block shows it
+  // expanded, and the button has to describe and toggle what the reader actually sees.
+  const isCollapsed = collapsible && collapsed && !caretInside;
   const copyLabel = t(copyState === "copied" ? "editorToolbar.codeCopied" : copyState === "error" ? "editorToolbar.codeCopyFailed" : "editorToolbar.copyCode");
   const previewRef = useRef<HTMLDivElement>(null);
   const isInViewportRef = useRef(isInViewport);
   const renderedKeyRef = useRef<string | null>(null);
   isInViewportRef.current = isInViewport;
+
+  // Switching the setting must re-apply to blocks already on screen, not just new ones.
+  useEffect(() => {
+    setCollapsed(defaultCollapsed);
+  }, [defaultCollapsed]);
+
+  // ProseMirror keeps DOM focus on its root, so :focus-within never matches inside
+  // a node view; track the document selection instead or typing could land in
+  // clipped lines. Only a caret strictly inside counts: a selection whose edge sits
+  // on the node boundary (e.g. the paragraph right after the block) is not in it.
+  useEffect(() => {
+    if (!collapsible || !isEditable) return;
+    const update = () => {
+      const position = typeof getPos === "function" ? getPos() : null;
+      if (typeof position !== "number") return;
+      const { from, to } = editor.state.selection;
+      setCaretInside(from > position && to < position + node.nodeSize);
+    };
+    update();
+    editor.on("selectionUpdate", update);
+    return () => {
+      editor.off("selectionUpdate", update);
+    };
+  }, [collapsible, editor, getPos, isEditable, node.nodeSize]);
 
   useEffect(() => {
     if (!isMermaid || !source) {
@@ -160,7 +201,7 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
     <NodeViewWrapper
       className={isMermaid
         ? `edgeever-mermaid-code-block${sourceVisible ? " is-source-visible" : ""}`
-        : "edgeever-code-block"}
+        : `edgeever-code-block${isCollapsed ? " is-collapsed" : ""}`}
       data-language={language}
     >
       {isMermaid ? (
@@ -191,7 +232,7 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
                 {t(copyState === "copied" ? "editorToolbar.codeCopied" : copyState === "error" ? "editorToolbar.codeCopyFailed" : "editorToolbar.copyCode")}
               </TooltipContent>
             </Tooltip>
-            {editor.isEditable && (
+            {isEditable && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -239,6 +280,34 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
       ) : (
         <TooltipProvider delayDuration={0} skipDelayDuration={0}>
           <div className="edgeever-code-actions" contentEditable={false}>
+            {collapsible && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className="edgeever-code-menu-button"
+                    aria-label={t(isCollapsed ? "notebookSite.expand" : "notebookSite.collapse")}
+                    aria-expanded={!isCollapsed}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      // onMouseDown keeps focus in the editor, so a caret inside the block would
+                      // re-expand it on the next selection change; clear it and toggle what is shown.
+                      setCaretInside(false);
+                      setCollapsed(!isCollapsed);
+                    }}
+                    onMouseDown={(event) => event.preventDefault()}
+                  >
+                    {isCollapsed
+                      ? <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      : <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden="true" />}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t(isCollapsed ? "notebookSite.expand" : "notebookSite.collapse")}
+                </TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip open={copyTooltipOpen} onOpenChange={setCopyTooltipOpen}>
               <TooltipTrigger asChild>
                 <button
@@ -256,13 +325,15 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {copyState === "idle" && editor.isEditable
+                {copyState === "idle" && isEditable
                   ? t("editorToolbar.copyCodeLineHint", { shortcut: isAppleShortcutPlatform() ? "⌘C" : "Ctrl+C" })
                   : copyLabel}
               </TooltipContent>
             </Tooltip>
-            {editor.isEditable && (
-              <DropdownMenu>
+            {isEditable && (
+              // Without modal={false} the menu's Radix layer blocks the next outside
+              // click, so clicking collapse right after the menu does nothing.
+              <DropdownMenu modal={false}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <DropdownMenuTrigger asChild>
@@ -331,7 +402,7 @@ export const MermaidCodeBlock = ({ editor, node }: NodeViewProps) => {
         spellCheck={false}
         aria-label={isMermaid ? t("editorToolbar.mermaidSource") : undefined}
         aria-multiline="true"
-        aria-readonly={!editor.isEditable}
+        aria-readonly={!isEditable}
       />
       {isMermaid && svg && (
         <MermaidViewer

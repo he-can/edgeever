@@ -1438,6 +1438,9 @@ export const es = {
       "default": "Predeterminado",
       "marker": "Subrayado de rotulador"
     },
+    "editorCodeBlockCollapseTitle": "Contraer bloques de código por defecto",
+    "editorCodeBlockCollapseDescription": "Los bloques de código de más de 4 líneas se abren contraídos al abrir una nota",
+    "editorCodeBlockCollapseAria": "Contraer bloques de código por defecto",
     "editorBodyCssTitle": "CSS personalizado",
     "editorBodyCssDescription": "Una única hoja de estilos. Las reglas claras establecen espaciado y color, y las reglas siguientes :root.dark solo anulan el color. El tamaño y el interlineado se mantienen en los controles anteriores.",
     "editorBodyCssPreviewLabel": "Vista previa",

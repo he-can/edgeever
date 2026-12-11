@@ -1,4 +1,4 @@
-import { AlignLeft, AlignVerticalSpaceAround, AppWindow, BookOpenText, ChartNoAxesCombined, Code2, Heading, Highlighter, Image, Languages, ListTree, MousePointerClick, MoveHorizontal, Palette, Pilcrow, Quote, Sparkles, SpellCheck, SunMoon, Type } from "lucide-react";
+import { AlignLeft, AlignVerticalSpaceAround, AppWindow, BookOpenText, ChartNoAxesCombined, ChevronsDownUp, Code2, Heading, Highlighter, Image, Languages, ListTree, MousePointerClick, MoveHorizontal, Palette, Pilcrow, Quote, Sparkles, SpellCheck, SunMoon, Type } from "lucide-react";
 import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -69,6 +69,10 @@ import {
 import { applyUiFontPreference, readUiFontPreference, writeUiFontPreference } from "@/lib/ui-font";
 import { syncPublishedNoteBodyFont } from "@/lib/published-note-body-font";
 import { useShowDescendantNotesPreference, writeShowDescendantNotesPreference } from "@/lib/descendant-notes-preference";
+import {
+  useCodeBlockCollapsePreference,
+  writeCodeBlockCollapsePreference,
+} from "@/lib/code-block-collapse-preference";
 import { LoginItemSettingsItem } from "./LoginItemSettingsItem";
 import { MenuBarSettingsItem } from "./MenuBarSettingsItem";
 import { PicGoSettingsItem } from "./PicGoSettingsItem";
@@ -129,6 +133,7 @@ export const PreferenceCard = ({
 }: PreferenceCardProps) => {
   const { t } = useTranslation();
   const showDescendantNotes = useShowDescendantNotesPreference();
+  const codeBlockCollapse = useCodeBlockCollapsePreference();
   const { preference: appearancePreference, resolvedTheme, setPreference: setAppearancePreference } = useAppearanceTheme();
   const { mermaidThemePreference, setMermaidTheme } = useMermaidTheme();
   const [cssDialogOpen, setCssDialogOpen] = useState(false);
@@ -572,6 +577,23 @@ export const PreferenceCard = ({
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+
+            <div className="flex min-h-16 flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <div className="flex min-w-0 items-start gap-3">
+                <ChevronsDownUp className={SETTINGS_ITEM_ICON_CLASSNAME} />
+                <div className="min-w-0">
+                  <div className={SETTINGS_ITEM_TITLE_CLASSNAME}>{t("settings.editorCodeBlockCollapseTitle")}</div>
+                  <div className={SETTINGS_ITEM_DESCRIPTION_CLASSNAME}>{t("settings.editorCodeBlockCollapseDescription")}</div>
+                </div>
+              </div>
+              <div className="flex w-full shrink-0 justify-start sm:w-44 sm:justify-end">
+                <Switch
+                  checked={codeBlockCollapse}
+                  onCheckedChange={writeCodeBlockCollapsePreference}
+                  aria-label={t("settings.editorCodeBlockCollapseAria")}
+                />
               </div>
             </div>
 

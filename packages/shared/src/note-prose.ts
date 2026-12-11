@@ -75,13 +75,14 @@ export type NoteProseStylePreferences = {
 export const MAX_NOTE_PROSE_CSS_BYTES = 8 * 1024;
 export const NOTE_PROSE_PARAGRAPH_SPACING_PX = 8;
 
+// Publish mirror of the editor heading scale: monotonic, and no level below body size.
 export const NOTE_PROSE_HEADING_SCALE = {
-  h1: 1.5,
-  h2: 1.25,
-  h3: 1.125,
-  h4: 1.0625,
-  h5: 1,
-  h6: 0.9375,
+  h1: 2.25,
+  h2: 1.75,
+  h3: 1.4,
+  h4: 1.2,
+  h5: 1.1,
+  h6: 1,
 } as const;
 
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;

@@ -34,7 +34,7 @@ body {
 .edgeever-html-title {
   margin: 0 0 0.75rem;
   color: #0f172a;
-  font-size: 2rem;
+  font-size: 2.75rem;
   font-weight: 760;
   line-height: 1.2;
 }
@@ -63,32 +63,32 @@ body {
 
 .edgeever-html-content h1 {
   margin: 1.75rem 0 0.75rem;
-  font-size: 1.6rem;
+  font-size: 2.25rem;
 }
 
 .edgeever-html-content h2 {
   margin: 1.5rem 0 0.65rem;
-  font-size: 1.35rem;
+  font-size: 1.75rem;
 }
 
 .edgeever-html-content h3 {
   margin: 1.25rem 0 0.55rem;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
 }
 
 .edgeever-html-content h4 {
   margin: 1.15rem 0 0.5rem;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
 }
 
 .edgeever-html-content h5 {
   margin: 1.05rem 0 0.45rem;
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .edgeever-html-content h6 {
   margin: 0.95rem 0 0.4rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .edgeever-html-content p {
