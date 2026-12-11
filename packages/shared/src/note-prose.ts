@@ -79,10 +79,10 @@ export const NOTE_PROSE_PARAGRAPH_SPACING_PX = 8;
 export const NOTE_PROSE_HEADING_SCALE = {
   h1: 2.25,
   h2: 1.75,
-  h3: 1.4,
-  h4: 1.2,
-  h5: 1.1,
-  h6: 1,
+  h3: 1.45,
+  h4: 1.3,
+  h5: 1.2,
+  h6: 1.1,
 } as const;
 
 const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;

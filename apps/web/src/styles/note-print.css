@@ -78,7 +78,7 @@
 .edgeever-print-content h3 {
   margin: 1.15rem 0 0.5rem;
   color: #27272a;
-  font-size: 1.4em;
+  font-size: 1.45em;
   letter-spacing: -0.01em;
   line-height: 1.38;
 }
@@ -86,7 +86,7 @@
 .edgeever-print-content h4 {
   margin: 1.05rem 0 0.45rem;
   color: #1e293b;
-  font-size: 1.2em;
+  font-size: 1.3em;
   letter-spacing: -0.006em;
   line-height: 1.4;
 }
@@ -94,14 +94,14 @@
 .edgeever-print-content h5 {
   margin: 0.95rem 0 0.4rem;
   color: #334155;
-  font-size: 1.1em;
+  font-size: 1.2em;
   line-height: 1.42;
 }
 
 .edgeever-print-content h6 {
   margin: 0.85rem 0 0.35rem;
   color: #334155;
-  font-size: 1em;
+  font-size: 1.1em;
   line-height: 1.45;
 }
 

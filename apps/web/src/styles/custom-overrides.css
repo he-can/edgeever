@@ -11,19 +11,19 @@
 }
 
 .ProseMirror h3 {
-  font-size: 1.4em;
+  font-size: 1.45em;
 }
 
 .ProseMirror h4 {
-  font-size: 1.2em;
+  font-size: 1.3em;
 }
 
 .ProseMirror h5 {
-  font-size: 1.1em;
+  font-size: 1.2em;
 }
 
 .ProseMirror h6 {
-  font-size: 1em;
+  font-size: 1.1em;
 }
 
 /* The numbered heading style gives H4 a full-size highlight pill and only grades H1-H3,
@@ -31,6 +31,11 @@
 .edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h5,
 .edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h6 {
   font-size: 1em;
+}
+
+/* Numbered H6 drops back to 1em, so its gutter factor is that size and not the default's. */
+.edgeever-editor[data-editor-theme="default"][data-note-heading-style="numbered"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h6[data-active-heading="true"]::before {
+  --active-heading-line-factor: 1.45;
 }
 
 /* globals.css sets every companion heading to 0.8125rem, below the 0.875rem paragraph. */
@@ -53,7 +58,7 @@
 }
 
 .edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h3[data-active-heading="true"]::before {
-  --active-heading-line-factor: 1.932;
+  --active-heading-line-factor: 2.001;
 }
 
 /* The numbered heading style sets its own H3 size (1.15em x 1.4), so it keeps the original factor. */
@@ -62,15 +67,15 @@
 }
 
 .edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h4[data-active-heading="true"]::before {
-  --active-heading-line-factor: 1.68;
+  --active-heading-line-factor: 1.82;
 }
 
 .edgeever-editor[data-editor-theme="default"]:not([data-note-heading-style="numbered"]) .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h5[data-active-heading="true"]::before {
-  --active-heading-line-factor: 1.562;
+  --active-heading-line-factor: 1.704;
 }
 
 .edgeever-editor[data-editor-theme="default"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h6[data-active-heading="true"]::before {
-  --active-heading-line-factor: 1.45;
+  --active-heading-line-factor: 1.595;
 }
 
 /* Collapsed code block. The source stays in the DOM; the component drops .is-collapsed

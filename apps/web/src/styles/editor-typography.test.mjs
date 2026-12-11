@@ -13,7 +13,7 @@ const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
 
 // Body-relative heading sizes. custom-overrides.css keeps them in the editor,
 // note-print.css as em on the print body, note-html-export.css as rem on a 16px document.
-const EXPECTED_HEADING_SCALE = [2.25, 1.75, 1.4, 1.2, 1.1, 1];
+const EXPECTED_HEADING_SCALE = [2.25, 1.75, 1.45, 1.3, 1.2, 1.1];
 
 const readStyle = (relativePath) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
@@ -334,6 +334,11 @@ describe("editor typography contract", () => {
     expect(activeHeadingFactor(overrides,
       '.edgeever-editor[data-editor-theme="default"][data-note-heading-style="numbered"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h3[data-active-heading="true"]::before',
     )).toBeCloseTo(numberedEm * numberedLineHeight, 3);
+
+    // Numbered H6 falls back to body size, so its gutter label tracks that size.
+    expect(activeHeadingFactor(overrides,
+      '.edgeever-editor[data-editor-theme="default"][data-note-heading-style="numbered"] .ProseMirror.edgeever-note-rich-editor.ProseMirror-focused[contenteditable="true"] h6[data-active-heading="true"]::before',
+    )).toBeCloseTo(1 * lineHeights[5], 3);
   });
 
 });
