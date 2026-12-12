@@ -341,4 +341,21 @@ describe("editor typography contract", () => {
     )).toBeCloseTo(1 * lineHeights[5], 3);
   });
 
+  test("keeps table headers slightly larger than body cells across editor, mobile, print, and HTML export", () => {
+    const overrides = readStyle("./custom-overrides.css");
+    const mobile = readStyle("./mobile-markdown-editor.css");
+    const print = readStyle("./note-print.css");
+    const htmlExport = readStyle("./note-html-export.css");
+
+    for (const declarations of [
+      declarationsForExactSelector(overrides, ".ProseMirror th"),
+      declarationsForExactSelector(overrides, ".markdown-content th"),
+      declarationsForExactSelector(mobile, ".edgeever-mobile-tiptap-content th"),
+      declarationsForExactSelector(print, ".edgeever-print-content th"),
+      declarationsForExactSelector(htmlExport, ".edgeever-html-content th"),
+    ]) {
+      expect(declarations).toContain("font-size: 1.05em;");
+    }
+  });
+
 });

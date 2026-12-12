@@ -373,14 +373,14 @@ export const generateCardCss = ({ theme = "glass", fontStyle = "auto", fontSize 
 .edgeever-card-body figcaption { margin-top: 0.5em; color: var(--ee-meta); font-size: 0.78em; line-height: 1.5; text-align: center; }
 .edgeever-card-body table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 1em 0; font-size: 0.85em; line-height: 1.5; }
 .edgeever-card-body th, .edgeever-card-body td { border: 1px solid var(--ee-line); text-align: left; vertical-align: top; padding: 0.5em; overflow-wrap: anywhere; }
-.edgeever-card-body th { background: ${cfg.tableThBg}; font-weight: 600; }
+.edgeever-card-body th { background: ${cfg.tableThBg}; font-size: 1.05em; font-weight: 600; }
 .edgeever-card-body table[data-edgeever-export-table="stacked"],
 .edgeever-card-body table[data-edgeever-export-table="stacked"] > thead,
 .edgeever-card-body table[data-edgeever-export-table="stacked"] > tbody { display: block; width: 100%; }
 .edgeever-card-body [data-edgeever-export-header] { display: none !important; }
 .edgeever-card-body table[data-edgeever-export-table="stacked"] tr { display: block; margin: 0 0 0.75em; padding: 0.5em; border: 1px solid var(--ee-line); border-radius: ${px(5)}; }
 .edgeever-card-body table[data-edgeever-export-table="stacked"] td,
-.edgeever-card-body table[data-edgeever-export-table="stacked"] th { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.75em; padding: 0.5em; border: 0; background: transparent; font-weight: 400; }
+.edgeever-card-body table[data-edgeever-export-table="stacked"] th { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.75em; padding: 0.5em; border: 0; background: transparent; font-size: 1em; font-weight: 400; }
 .edgeever-card-body .edgeever-table-label { color: var(--ee-meta); font-weight: 600; }
 .edgeever-card-body .edgeever-table-value { min-width: 0; }
 .edgeever-card-body [data-edgeever-theme-block] { border-left: ${px(2)} solid var(--ee-accent); background: ${cfg.metaBg}; padding: 0.8em; margin: 1em 0; }

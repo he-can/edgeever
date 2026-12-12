@@ -26,6 +26,13 @@
   font-size: 1.1em;
 }
 
+/* Table headers sit slightly above body/td size (1em) while staying below h6 (1.1em),
+ * scaling with the user's prose font size instead of globals.css' fixed 0.84rem. */
+.ProseMirror th,
+.markdown-content th {
+  font-size: 1.05em;
+}
+
 /* The numbered heading style gives H4 a full-size highlight pill and only grades H1-H3,
  * so H5/H6 stay at body size there instead of overtaking H4. */
 .edgeever-editor[data-note-heading-style="numbered"] .ProseMirror h5,
